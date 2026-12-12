@@ -48,10 +48,13 @@ if ($report) {
   if ($found.Count -gt 0) { Say ("Banned words found: " + ($found -join ', ')) }
   else { Say "Banned words: none" }
   Say ("First line: " + (Get-Content -LiteralPath $report.FullName -TotalCount 1))
-} else { Bad "report not found" }
+} else {
+  Bad "report not found"
+  Say "This node has no report. Nothing was pushed. That is safe."
+}
 
 $repo = $null
-if ($git) {
+if ($git -and $report) {
   $work = Join-Path $env:TEMP ("freebuff-record-" + $stamp)
   $repo = Join-Path $work 'freebuff-buffy'
   New-Item -ItemType Directory -Force -Path $work | Out-Null
@@ -121,6 +124,6 @@ if ($repo -and $report) {
   Pop-Location
 }
 
-$msg = if ($fail -eq 0) { 'RESULT: PASS. No failures.' } else { 'RESULT: ' + $fail + ' failure(s). Send me the log.' }
+$msg = if ($fail -eq 0) { 'RESULT: PASS. No failures.' } elseif ($report) { 'RESULT: ' + $fail + ' failure(s). Send me the log.' } else { 'RESULT: no report on this node. Nothing pushed.' }
 Say $msg
 Say ("Log file: " + $log)
